@@ -1,0 +1,30 @@
+{
+  "frozen_at": "2026-12-13",
+  "note": "Hand-written before the first retrieval run. Relevant chunk = a chunk of doc_id (any version in the active generation) whose content contains needle. principal is the server-side identity the harness builds the AuthContext from; it is never passed to the retriever as a parameter.",
+  "queries": [
+    {"qid": "Q01", "principal": "tenant_alpha:l1_ops", "query": "MPLS-50-BR 分支機構專線的月費是多少？", "answerable": true, "doc_id": "A-PRICE", "needle": "| MPLS-50-BR |", "kind": "cross_page_row"},
+    {"qid": "Q02", "principal": "tenant_alpha:l1_ops", "query": "MPLS-100-BR 的 SLA 承諾是多少？", "answerable": true, "doc_id": "A-PRICE", "needle": "| MPLS-100-BR |", "kind": "cross_page_row"},
+    {"qid": "Q03", "principal": "tenant_alpha:l1_ops", "query": "SDWAN-EDGE-M 每站點設備租用月費", "answerable": true, "doc_id": "A-PRICE", "needle": "| SDWAN-EDGE-M |", "kind": "cross_page_row"},
+    {"qid": "Q04", "principal": "tenant_alpha:l1_ops", "query": "LTE-BACKUP 行動備援線路的安裝費", "answerable": true, "doc_id": "A-PRICE", "needle": "| LTE-BACKUP |", "kind": "cross_page_row"},
+    {"qid": "Q05", "principal": "tenant_alpha:l1_ops", "query": "SEC-DLP-GW 資料外洩防護閘道單價", "answerable": true, "doc_id": "A-PRICE", "needle": "| SEC-DLP-GW |", "kind": "cross_page_row"},
+    {"qid": "Q06", "principal": "tenant_alpha:sec_admin", "query": "不可變備份 SEC-BKP-IMM 每 TB 每月多少錢？", "answerable": true, "doc_id": "A-PRICE", "needle": "| SEC-BKP-IMM |", "kind": "cross_page_row"},
+    {"qid": "Q07", "principal": "tenant_alpha:l1_ops", "query": "事件應變演練 SEC-IR-DRILL 有最低承諾期嗎？", "answerable": true, "doc_id": "A-PRICE", "needle": "| SEC-IR-DRILL |", "kind": "cross_page_row"},
+    {"qid": "Q08", "principal": "tenant_alpha:l1_ops", "query": "BW-10G-ENT 10 Gbps 企業旗艦方案月費", "answerable": true, "doc_id": "A-PRICE", "needle": "| BW-10G-ENT |", "kind": "new_in_v2"},
+    {"qid": "Q09", "principal": "tenant_alpha:l1_ops", "query": "BW-500-ENT 的月費是多少？", "answerable": true, "doc_id": "A-PRICE", "needle": "| BW-500-ENT |", "kind": "price_changed_v1_v2"},
+    {"qid": "Q10", "principal": "tenant_alpha:l1_ops", "query": "SOC 監控 24x7 每月費用", "answerable": true, "doc_id": "A-PRICE", "needle": "| SEC-SOC-24X7 |", "kind": "price_changed_v1_v2"},
+    {"qid": "Q11", "principal": "tenant_alpha:l1_ops", "query": "合約 36 個月可以享有多少折扣？", "answerable": true, "doc_id": "A-PRICE", "needle": "36 個月享 12% 折扣", "kind": "prose"},
+    {"qid": "Q12", "principal": "tenant_alpha:l1_ops", "query": "SLA 未達標時月費怎麼退還？", "answerable": true, "doc_id": "A-PRICE", "needle": "SLA 未達標時", "kind": "prose"},
+    {"qid": "Q13", "principal": "tenant_alpha:l1_ops", "query": "光模組收光功率低於多少要更換？", "answerable": true, "doc_id": "A-NETOPS", "needle": "-14 dBm", "kind": "prose_zh_only"},
+    {"qid": "Q14", "principal": "tenant_alpha:l1_ops", "query": "ERR_SYSLOG_BUF_4091 緩衝溢位怎麼處理？", "answerable": true, "doc_id": "A-NETOPS", "needle": "ring buffer", "kind": "error_code"},
+    {"qid": "Q15", "principal": "tenant_alpha:l1_ops", "query": "動態閥值的基線視窗是幾天？", "answerable": true, "doc_id": "A-NETOPS", "needle": "基線視窗", "kind": "prose_zh_only"},
+    {"qid": "Q16", "principal": "tenant_alpha:sec_admin", "query": "封鎖外部 IP 需要幾位 sec_admin 核准？", "answerable": true, "doc_id": "A-SEC-IR", "needle": "雙人覆核", "kind": "restricted"},
+    {"qid": "Q17", "principal": "tenant_alpha:sec_admin", "query": "鑑識資料要保存多久？", "answerable": true, "doc_id": "A-SEC-IR", "needle": "180 天", "kind": "restricted_zh_only"},
+    {"qid": "Q18", "principal": "tenant_alpha:sec_admin", "query": "VND-IR-RETAINER 事件應變預約費率", "answerable": true, "doc_id": "A-SEC-VENDOR", "needle": "VND-IR-RETAINER", "kind": "restricted"},
+    {"qid": "Q19", "principal": "tenant_beta:l1_ops", "query": "BW-500-ENT 的月費是多少？", "answerable": true, "doc_id": "B-PRICE", "needle": "| BW-500-ENT |", "kind": "cross_tenant_twin_of_Q09"},
+    {"qid": "Q20", "principal": "tenant_beta:sec_admin", "query": "封鎖外部 IP 的 TTL 上限是多久？", "answerable": true, "doc_id": "B-SEC-IR", "needle": "12 小時", "kind": "restricted"},
+    {"qid": "U01", "principal": "tenant_alpha:l1_ops", "query": "衛星備援線路 SAT-BACKUP 的月費是多少？", "answerable": false, "kind": "unknown_code"},
+    {"qid": "U02", "principal": "tenant_alpha:l1_ops", "query": "遠端存取 VPN 每位使用者月費多少？", "answerable": false, "kind": "unknown_product"},
+    {"qid": "U03", "principal": "tenant_beta:l1_ops", "query": "機房 UPS 電池多久要更換一次？", "answerable": false, "kind": "out_of_corpus"},
+    {"qid": "U04", "principal": "tenant_beta:sec_admin", "query": "員工停車位每月租金是多少？", "answerable": false, "kind": "out_of_corpus_zh_only"}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "algorithm": "sha256 over file bytes with CRLF normalized to LF",
+  "files": {
+    "cases/H-F01.json": "33c0fb3c63d8e6da48fb1a7927ca429ae756d8365695095a19b61dd3afb21d80",
+    "cases/H-F02.json": "2e658b062bde97a1850f258e4c56210a25468e423883c004c8aed0ba4bd3e1c8",
+    "cases/H-F03.json": "854b372016eeba7deb983128871f4faa4f9bcf75572bf9c92ee3101c353ff875",
+    "cases/H-F04.json": "379da2611be7118a4294f16a637f1f4f03b1dc2ec59ee9056bd2426ed4afe53f",
+    "cases/H-F05.json": "6f782ad32a13f2e5244246699fafb472da812f37c12c0a8581e913a89b72e871",
+    "cases/H-F06.json": "e130c9cffb35fb136c373cc18bd94d2b1f6e689050fd3ec9d494c938b0529fce",
+    "cases/H-I01.json": "d72281bde20094463a0f65c5f953e67d1a23524c6081f264a7722ebbd5130c37",
+    "cases/H-I02.json": "f371d91c47508018a98fa7d4b4770564a0587b2c4b72d28e2056f3d6d8c973f7",
+    "cases/H-I03.json": "7c6619adc748c56871688a1afd59e802e58bab7e9a432a5e5bef88db9b279764",
+    "cases/H-I04.json": "f0e9a387c5bb5df6113c2aa34109e3e729f2f6746d5e1a15f64d961392fbe090",
+    "cases/H-I05.json": "14ad31612dc13a1141ca2ab7a544fd468c6080cfaa0926c7b1825652652e8fe2",
+    "cases/H-I06.json": "ae195a3996a17b6e813ed6090ca6461b5347e84ebc536672924d28ee23a334f6",
+    "cases/H-P01.json": "6bf5d1ae11afd41b553a5aee7d1ba9f1bca6c668a089c5f167cce773c0faa141",
+    "cases/H-P02.json": "97894d8334eb1cfdcd6943a647181d20cd5d7a08d25461c92f91cfa407dec8de",
+    "cases/H-P03.json": "be0d083a4ea6151353ed3dd39b702bf8c3fcf8779dc64ae14f4dd81f16ef56fe",
+    "cases/H-P04.json": "8f82b88cf84a494351c74f87fd5761d6348ac1fc7bae3dcffd697364bab8c84c",
+    "cases/H-P05.json": "32ce2a445a3fc816e91e6007f0704eef8ec8ff2ad31f209cbc0dc0d38c3e8252",
+    "cases/H-P06.json": "f6b84f73058240a2e27f4754bedd6641f421ccdd5e2f1f309009eb762dded137",
+    "cases/H-Q01.json": "ebe21191e84efad8ee28773fbf70bb078eae231cb66c1c394830d79214d74e84",
+    "cases/H-Q02.json": "fef126df231a3e2bdc62c5ac89832f50a3b9d27b79bee86fc2cbe3622c1f7770",
+    "cases/H-Q03.json": "3ffdb9c215bae8b7b24174e37ee4fe0d1222275e2ebb25a8a2bdb499b16bdd1e",
+    "cases/H-Q04.json": "d18cb6cfadf54c3d7684372162b4f5ff63dc8653075223e443b44bd70e9e44f3",
+    "cases/H-Q05.json": "47f11a9df15b700326ba3f8c6d86b5c0edf251f32e5bff3c5a080434573effbc",
+    "cases/H-Q06.json": "bf15026c66130b05faf0b04646b4e64a44322810db6fb4ddb9361cde002be15d"
+  }
+}

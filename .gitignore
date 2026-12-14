@@ -1,0 +1,51 @@
+# Python & Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+dist/
+build/
+
+# Node & Frontend
+node_modules/
+frontend/dist/
+.vite/
+coverage/
+
+# Secrets & Local Config (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Local Embedded / Runtime Data
+data/runtime/
+*.duckdb
+*.duckdb.wal
+*.sqlite3
+*.db
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+.env.*
+*.log
+signals/
+*.sqlite
+.cache/
+.uv-cache/
+*.prof
+*.jsonl
+artifacts/S10/corpus/
+artifacts/S11/quality-local-*.json
+artifacts/S11/logs/

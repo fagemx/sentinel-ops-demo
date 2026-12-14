@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-ops"
+version = "0.1.0"
+description = "Enterprise AIOps Observability Console & Context-Aware Sidecar Copilot"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.1.0,<2.0.0",
+    "fastapi>=0.115.0,<1.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "numpy>=2.0.0,<3.0.0",
+    "pillow>=10.4.0,<12.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+    "python-multipart>=0.0.12,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "asyncpg>=0.30.0,<1.0.0",
+]
+docling = [
+    "docling>=2.0.0,<3.0.0",
+]
+pdf = [
+    "pymupdf>=1.24.0,<2.0.0",
+    "rapidocr-onnxruntime>=1.2.0,<2.0.0",
+]
+experiments = [
+    "langgraph>=0.2.0,<2.0.0",
+]
+dev = [
+    "hypothesis>=6.115.0,<7.0.0",
+    "pymupdf>=1.24.0,<2.0.0",
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.24.0,<1.0.0",
+    "ruff>=0.7.0,<1.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+include = ["sentinel_ops*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend", "."]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sentinel_ops"]

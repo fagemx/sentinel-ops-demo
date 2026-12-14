@@ -1,0 +1,15 @@
+<clickhouse>
+    <!-- Hard cap server memory at 600MB inside 768MB Docker container to prevent Linux OOMKill (137) -->
+    <max_server_memory_usage>629145600</max_server_memory_usage>
+    <mark_cache_size>67108864</mark_cache_size>
+    <index_mark_cache_size>33554432</index_mark_cache_size>
+    <uncompressed_cache_size>33554432</uncompressed_cache_size>
+    <!-- Disable noisy internal ClickHouse system logs so container stays lean (~160-220MB) during continuous ingest -->
+    <trace_log remove="1" />
+    <metric_log remove="1" />
+    <asynchronous_metric_log remove="1" />
+    <query_thread_log remove="1" />
+    <opentelemetry_span_log remove="1" />
+    <!-- Defense-in-depth: forbid all outbound remote URL hosts in ClickHouse table functions (AUD-01) -->
+    <remote_url_allow_hosts />
+</clickhouse>

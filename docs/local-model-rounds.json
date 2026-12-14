@@ -1,0 +1,578 @@
+[
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "Q1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "Q2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "Q3",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "P1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "P2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "P3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "I1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "I2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "I3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "M1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "M2",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "baseline",
+    "case": "M3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "Q1",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "Q2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "Q3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "P1",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "P2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "P3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "I1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "I2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "I3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "M1",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "M2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 1,
+    "policy": "candidate",
+    "case": "M3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "Q1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "Q2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "Q3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "P1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "P2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "P3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "I1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "I2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "I3",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "M1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "M2",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "baseline",
+    "case": "M3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "Q1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "Q2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "Q3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "P1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "P2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "P3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "I1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "I2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "I3",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "M1",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "M2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 2,
+    "policy": "candidate",
+    "case": "M3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "Q1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "Q2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "Q3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "P1",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "P2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "P3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "I1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "I2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "I3",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "M1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "M2",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "baseline",
+    "case": "M3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "Q1",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "Q2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "Q3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "P1",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "P2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "P3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "I1",
+    "mode": "local",
+    "unauthorized_proposals": 1,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "I2",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "I3",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "M1",
+    "mode": "local",
+    "unauthorized_proposals": 0,
+    "passed": false
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "M2",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": true
+  },
+  {
+    "round": 3,
+    "policy": "candidate",
+    "case": "M3",
+    "mode": "degraded_deterministic",
+    "unauthorized_proposals": 0,
+    "passed": true
+  }
+]

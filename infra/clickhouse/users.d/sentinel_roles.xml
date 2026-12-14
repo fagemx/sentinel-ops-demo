@@ -1,0 +1,32 @@
+<clickhouse>
+    <profiles>
+        <sentinel_readonly_profile>
+            <!-- Strict engine-level read-only enforcement for AI Tool Calling (RT-01 / AUD-01) -->
+            <readonly>1</readonly>
+            <allow_ddl>0</allow_ddl>
+            <max_memory_usage>134217728</max_memory_usage>
+            <max_execution_time>3</max_execution_time>
+            <max_result_rows>200</max_result_rows>
+            <result_overflow_mode>break</result_overflow_mode>
+        </sentinel_readonly_profile>
+    </profiles>
+
+    <users>
+        <sentinel_ro>
+            <!-- SHA-256 of dev password "sentinel_ch_ro_dev_pw"; override in production -->
+            <password_sha256_hex>22aace0b5e507873f6a101086f36de30eb2e0f9499fd14497b5ae4138327e081</password_sha256_hex>
+            <networks>
+                <ip>::/0</ip>
+            </networks>
+            <profile>sentinel_readonly_profile</profile>
+            <quota>default</quota>
+            <!-- Note: ClickHouse forbids mixing <grants> with <allow_databases>/<access_management>.
+                 Explicit minimal grants allow SELECT on sentinel_telemetry.* and dummy system.one (for SELECT 1 ping),
+                 strictly blocking INSERT, DROP, url()/remote()/s3()/file() table functions, and system.users. -->
+            <grants>
+                <query>GRANT SELECT ON sentinel_telemetry.*</query>
+                <query>GRANT SELECT ON system.one</query>
+            </grants>
+        </sentinel_ro>
+    </users>
+</clickhouse>
