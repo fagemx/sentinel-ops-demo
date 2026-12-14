@@ -1,7 +1,7 @@
 # RFC-001: SentinelOps — 企業級網管資安戰情台與內嵌情境感知 AI 維運助理
 
 - **Owner / 決策者**：Kai Chen (`fagemx`)
-- **狀態**：**Approved v1.1（已完成開工前紅隊設計深審修補，詳見 [`RED_TEAM_REVIEW_001.md`](./RED_TEAM_REVIEW_001.md)）**
+- **狀態**：設計規格 v1.1。本文列出原始目標。公開版可執行的功能與測試結果見 [README](../README.md)。
 - **系統分型（`arch` Archetype）**：**Type C（企業生產運維與數據管線）＋ Type B（人機協作側邊欄工作台）**
 - **目標規模**：中大型企業地端／私有雲單機至輕量叢集（日均千萬級 Syslog / NetFlow、百台網路與伺服器資產、多租戶／多部門階層式 RBAC、單張 24GB VRAM 地端或雲端混合模型）
 
