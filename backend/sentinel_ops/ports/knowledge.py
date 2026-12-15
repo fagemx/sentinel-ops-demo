@@ -33,6 +33,11 @@ class KnowledgeStore(Protocol):
 
     async def upsert_chunks(self, chunks: Sequence[RunbookChunk]) -> int: ...
 
+    async def missing_or_stale_chunks(self, chunks: Sequence[RunbookChunk]) -> list[RunbookChunk]:
+        """The given chunks that are not stored yet, or stored with the same content but a vector the current
+        embedder no longer matches. A stored chunk with other content is never selected."""
+        ...
+
     async def search_runbooks(
         self,
         auth: AuthContext,

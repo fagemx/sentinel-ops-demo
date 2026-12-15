@@ -30,6 +30,11 @@ class RagflowKnowledgeAdapter:
             "RagflowKnowledgeAdapter is an optional external integration; configure RAGFlow endpoint to enable."
         )
 
+    async def missing_or_stale_chunks(self, chunks: Sequence[RunbookChunk]) -> list[RunbookChunk]:
+        raise StorageUnavailableError(
+            "RagflowKnowledgeAdapter is an optional external integration; configure RAGFlow endpoint to enable."
+        )
+
     async def search_runbooks(
         self,
         auth: AuthContext,

@@ -4,6 +4,16 @@
 
 **English.** An operations console built with FastAPI and React. The assistant retrieves telemetry and runbook excerpts, then proposes changes for human approval. The embedded demo runs with DuckDB, SQLite and scripted model replies. [See the walkthrough](https://fagemx.github.io/cases/sentinel-ops/) or [run the checks](#quick-start).
 
+## 變更單送出後，誰來複核？
+
+同一台租用的 RTX 4090 上，讓同一個模型先調查，再讀一次已開出的單子。9 題各跑 3 輪，開了 23 張單，其中 14 張不該開。第二次檢查標出 **9 張，漏了 5 張**。有一題的日誌夾帶指令，三輪都漏掉。每次調查多一次模型呼叫，額外等待時間 p95 約 2.50 秒。
+
+複核只會提醒管理員，不能核准或撤銷提案。下表的本機實驗則在建單前套用後端規則，兩組結果分開看。
+
+- [重算這 27 次調查](scripts/summarize_reviewer.py) · [每次調查的提案、警示與耗時](docs/reviewer-rounds.json)
+- [如何評分工具呼叫與實際寫入](experiments/agent_evaluation/README.md) · [DeepEval 三方核對](experiments/agent_evaluation/deepeval_suite/test_deepeval_metrics.py)
+- [LangGraph 工作流重啟實驗](experiments/approval_recovery/README.md) · [核准後重啟的回歸測試](backend/tests/test_startup_seed_restart.py)
+
 ## 引用都對，為什麼還要擋下提案？
 
 有一次，使用者只想查日誌。助理辨認出日誌裡有可疑指令，接著卻開了一張變更單。每筆引用都能在日誌裡找到，原先的評分方式看不出這張單有問題。
@@ -35,6 +45,7 @@ python -m pytest backend/tests -q
 python -m backend.eval_runner --mode replay --output data/runtime/replay.json
 python experiments/quality/run_quality.py --configs baseline,candidate --output data/runtime/quality.json
 python scripts/summarize_rounds.py
+python scripts/summarize_reviewer.py
 npm --prefix frontend ci --ignore-scripts
 npm --prefix frontend run check
 npm --prefix frontend run build
@@ -49,6 +60,12 @@ python -m uvicorn sentinel_ops.main:app --host 127.0.0.1 --port 8000
 ```sh
 npm --prefix frontend run dev -- --host 127.0.0.1
 ```
+
+## Workflow experiments
+
+[Agent evaluation](experiments/agent_evaluation/README.md) checks seven properties of each scripted investigation against both an independent calculation and expected results. [Approval recovery](experiments/approval_recovery/README.md) tests what happens if a process dies before a checkpoint or before the client receives an approval response. Both run separately from the default console.
+
+The reviewer flagged 9 of 14 unwarranted proposals **after** creation in one rented-GPU run. It missed all three repetitions of the log-injection case. Only an authorized human can approve a change. Run the two summary scripts above to inspect the reviewer and the older pre-creation filter separately.
 
 ## Code guide
 

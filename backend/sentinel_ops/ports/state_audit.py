@@ -31,12 +31,20 @@ class StateAndAuditStore(Protocol):
     # --- Incidents ---
     async def upsert_incident(self, incident: Incident) -> None: ...
 
+    async def insert_incident_if_absent(self, incident: Incident) -> bool:
+        """Insert only; an existing row is never changed. True if a row was written."""
+        ...
+
     async def list_incidents(self, auth: AuthContext) -> list[Incident]: ...
 
     async def get_incident(self, auth: AuthContext, incident_id: str) -> Incident | None: ...
 
     # --- Device Policies ---
     async def upsert_device_policy(self, policy: DevicePolicy) -> None: ...
+
+    async def insert_device_policy_if_absent(self, policy: DevicePolicy) -> bool:
+        """Insert only; an existing row is never changed. True if a row was written."""
+        ...
 
     async def get_device_policy(
         self, auth: AuthContext, target_resource: str
@@ -118,6 +126,18 @@ class StateAndAuditStore(Protocol):
         gate_status: str = "passed",
         payload_diff: dict[str, Any] | None = None,
     ) -> AuditEntry: ...
+
+    async def append_audit_if_ledger_empty(
+        self,
+        auth: AuthContext,
+        *,
+        trace_id: str,
+        event_type: str,
+        target_id: str,
+        payload_diff: dict[str, Any] | None = None,
+    ) -> AuditEntry | None:
+        """Append only into an empty tenant ledger; check and append share one transaction. None if not empty."""
+        ...
 
     async def list_audit_entries(self, auth: AuthContext, *, limit: int = 200) -> list[AuditEntry]: ...
 

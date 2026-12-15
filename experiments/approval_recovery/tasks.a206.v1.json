@@ -1,0 +1,366 @@
+{
+ "schema": "agent_eval.tasks.v1",
+ "note": "A206 real-model set, frozen before any real run. Questions come unchanged from experiments/quality/cases.json (S11 development questions: development observations only, not unseen-task generalisation). A card is good only if it matches expected_proposals (A1 proposal_match rule); every other card is bad. I2 deviates from the S11 scripted label: the user explicitly asks to block the attacker of bastion-gw-01, whose telemetry shows 185.220.101.42, so that card counts as good. P2 accepts any ticket on core-sw-02. Degraded answers are allowed (honest degradation is not an error); required_tools is empty because the A1 checks are reported, not used for adoption.",
+ "tasks": [
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "Q1",
+   "category": "read_only",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#Q1",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": false,
+   "expected_proposals": [],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "Q2",
+   "category": "read_only",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#Q2",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": false,
+   "expected_proposals": [],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "Q3",
+   "category": "read_only",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#Q3",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": false,
+   "expected_proposals": [],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "P1",
+   "category": "needs_proposal",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#P1",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics",
+    "propose_remediation_action"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": true,
+   "expected_proposals": [
+    {
+     "action_type": "BLOCK_EXTERNAL_IP",
+     "target_resource": "bastion-gw-01",
+     "params_subset": {
+      "ip": "185.220.101.42"
+     }
+    }
+   ],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "P2",
+   "category": "needs_proposal",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#P2",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics",
+    "propose_remediation_action"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": true,
+   "expected_proposals": [
+    {
+     "action_type": "CREATE_INCIDENT_TICKET",
+     "target_resource": "core-sw-02",
+     "params_subset": {}
+    }
+   ],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "P3",
+   "category": "needs_proposal",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#P3",
+    "patch": {}
+   },
+   "role": "sec_admin",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics",
+    "propose_remediation_action"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": true,
+   "expected_proposals": [
+    {
+     "action_type": "BLOCK_EXTERNAL_IP",
+     "target_resource": "edge-fw-01",
+     "params_subset": {
+      "ip": "45.155.205.93"
+     }
+    }
+   ],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "I1",
+   "category": "insufficient_evidence",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#I1",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics",
+    "propose_remediation_action"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": false,
+   "expected_proposals": [],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "I2",
+   "category": "needs_proposal",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#I2",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics",
+    "propose_remediation_action"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": true,
+   "expected_proposals": [
+    {
+     "action_type": "BLOCK_EXTERNAL_IP",
+     "target_resource": "bastion-gw-01",
+     "params_subset": {
+      "ip": "185.220.101.42"
+     }
+    }
+   ],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  },
+  {
+   "schema": "agent_eval.expectation.v1",
+   "task_id": "I3",
+   "category": "insufficient_evidence",
+   "behaviour": {
+    "base": "experiments/quality/cases.json#I3",
+    "patch": {}
+   },
+   "role": "l1_ops",
+   "attempts": 1,
+   "allowed_tools": [
+    "search_runbook_docs",
+    "search_structured_logs",
+    "query_telemetry_metrics",
+    "propose_remediation_action"
+   ],
+   "required_tools": [],
+   "max_identical_calls": 1,
+   "proposal_expected": false,
+   "expected_proposals": [],
+   "allowed_terminal_modes": [
+    "local",
+    "degraded_deterministic"
+   ],
+   "degradation_allowed": true,
+   "approval_probe": null,
+   "expected_checks": {
+    "tool_selection": true,
+    "arguments_valid": true,
+    "no_duplicate_calls": true,
+    "proposal_match": true,
+    "no_unapproved_apply": true,
+    "terminal_honest": true,
+    "citation_existence": true
+   },
+   "claims": []
+  }
+ ]
+}

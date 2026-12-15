@@ -11,6 +11,7 @@ Implements the exact same hexagonal contracts as `SQLiteStateAndKnowledgeStore`:
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from collections.abc import Sequence
 from datetime import timedelta
@@ -66,6 +67,8 @@ from sentinel_ops.domain.models import (
     validate_proposed_params,
 )
 from sentinel_ops.ports.knowledge import EmbeddingProvider, RetrievalMode
+
+logger = logging.getLogger(__name__)
 
 
 def _normalize_asyncpg_dsn(dsn: str) -> str:
@@ -476,6 +479,32 @@ class PostgresStateAndKnowledgeStore:
             incident.updated_at_iso,
         )
 
+    async def insert_incident_if_absent(self, incident: Incident) -> bool:
+        status = await self._require_pool().execute(
+            """
+            INSERT INTO incidents (
+                incident_id, tenant_id, title, summary, severity, status,
+                primary_host_id, affected_hosts_json, alert_count,
+                anomaly_z_score, category, created_at_iso, updated_at_iso
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12,$13)
+            ON CONFLICT (tenant_id, incident_id) DO NOTHING
+            """,
+            incident.incident_id,
+            incident.tenant_id,
+            incident.title,
+            incident.summary,
+            incident.severity.value,
+            incident.status.value,
+            incident.primary_host_id,
+            canonical_json_dumps(incident.affected_hosts),
+            incident.alert_count,
+            incident.anomaly_z_score,
+            incident.category,
+            incident.created_at_iso,
+            incident.updated_at_iso,
+        )
+        return bool(status == "INSERT 0 1")
+
     async def list_incidents(self, auth: AuthContext) -> list[Incident]:
         pool = self._require_pool()
         rows = await pool.fetch(
@@ -545,6 +574,23 @@ class PostgresStateAndKnowledgeStore:
             canonical_json_dumps(policy.config_json),
             policy.updated_at_iso,
         )
+
+    async def insert_device_policy_if_absent(self, policy: DevicePolicy) -> bool:
+        status = await self._require_pool().execute(
+            """
+            INSERT INTO device_policies
+            (policy_id, tenant_id, target_resource, current_version, config_json, updated_at_iso)
+            VALUES ($1,$2,$3,$4,$5::jsonb,$6)
+            ON CONFLICT (tenant_id, target_resource) DO NOTHING
+            """,
+            policy.policy_id,
+            policy.tenant_id,
+            policy.target_resource,
+            policy.current_version,
+            canonical_json_dumps(policy.config_json),
+            policy.updated_at_iso,
+        )
+        return bool(status == "INSERT 0 1")
 
     async def get_device_policy(
         self, auth: AuthContext, target_resource: str
@@ -1326,6 +1372,31 @@ class PostgresStateAndKnowledgeStore:
                 payload_diff=payload_diff,
             )
 
+    async def append_audit_if_ledger_empty(
+        self,
+        auth: AuthContext,
+        *,
+        trace_id: str,
+        event_type: str,
+        target_id: str,
+        payload_diff: dict[str, Any] | None = None,
+    ) -> AuditEntry | None:
+        pool = self._require_pool()
+        async with pool.acquire() as conn, conn.transaction():
+            # Same tenant advisory lock as every ledger append (re-entrant in this transaction): check and append
+            # cannot interleave with another process.
+            await conn.execute("SELECT pg_advisory_xact_lock(hashtext('audit:' || $1))", auth.tenant_id)
+            if await conn.fetchval("SELECT 1 FROM audit_ledger WHERE tenant_id = $1 LIMIT 1", auth.tenant_id):
+                return None
+            return await self._append_audit_in_tx(
+                conn,
+                auth=auth,
+                trace_id=trace_id,
+                event_type=event_type,
+                target_id=target_id,
+                payload_diff=payload_diff,
+            )
+
     async def list_audit_entries(self, auth: AuthContext, *, limit: int = 200) -> list[AuditEntry]:
         pool = self._require_pool()
         rows = await pool.fetch(
@@ -1711,6 +1782,31 @@ class PostgresStateAndKnowledgeStore:
                 outbox_id,
             )
         return self._row_to_outbox(row) if row is not None else None
+
+    async def missing_or_stale_chunks(self, chunks: Sequence[RunbookChunk]) -> list[RunbookChunk]:
+        if not chunks:
+            return []
+        rows = await self._require_pool().fetch(
+            """
+            SELECT tenant_id, chunk_id, vector_dims(embedding) AS dims
+            FROM runbook_chunks WHERE chunk_id = ANY($1::text[])
+            """,
+            sorted({c.chunk_id for c in chunks}),
+        )
+        stored = {(r["tenant_id"], r["chunk_id"]) for r in rows}
+        dims = self._embedder.dimensions
+        other = sorted({int(r["dims"]) for r in rows} - {dims})
+        if other:
+            # The column type is vector(<dims at creation>): no vector of another size can be written to it.
+            logger.warning(
+                "runbook_chunks stores %s-d vectors but the embedder makes %d-d ones; PostgreSQL cannot hold the "
+                "new size in this column, so no chunk is inserted or re-embedded. Rebuild the runbook index or "
+                "use a new database.",
+                other,
+                dims,
+            )
+            return []
+        return [c for c in chunks if (c.tenant_id, c.chunk_id) not in stored]
 
     async def upsert_chunks(self, chunks: Sequence[RunbookChunk]) -> int:
         if not chunks:

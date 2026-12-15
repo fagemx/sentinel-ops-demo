@@ -19,6 +19,7 @@ microservice (ClickHouse + PostgreSQL) profiles:
 """
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -40,6 +41,8 @@ from sentinel_ops.ports.telemetry import TelemetryStore
 
 TENANT_ALPHA = "tenant_alpha"
 TENANT_BETA = "tenant_beta"
+
+logger = logging.getLogger(__name__)
 
 # Cross-page Docling Markdown fixtures (exercising <!-- page-break --> header carry-over)
 _ZH_ERROR_AND_PORT_MANUAL = """\
@@ -621,6 +624,9 @@ async def seed_environment(
         l_cnt = await telemetry_store.ingest_logs(TENANT_ALPHA, a_logs)
         l_cnt += await telemetry_store.ingest_logs(TENANT_BETA, b_logs)
 
+    # 2-3. Stateful rows are only inserted where missing; an existing incident or policy is never changed, whatever
+    # the audit ledger holds (approved changes, rows written without audit, a wiped ledger).
+
     # 2. Correlated Incidents (OLTP)
     incidents = [
         Incident(
@@ -693,8 +699,7 @@ async def seed_environment(
             updated_at_iso=now_iso,
         ),
     ]
-    for inc in incidents:
-        await state_store.upsert_incident(inc)
+    inc_new = [await state_store.insert_incident_if_absent(inc) for inc in incidents]
 
     # 3. Initial Device Policies (version 1)
     policies = [
@@ -743,36 +748,70 @@ async def seed_environment(
             updated_at_iso=now_iso,
         ),
     ]
-    for pol in policies:
-        await state_store.upsert_device_policy(pol)
+    pol_new = [await state_store.insert_device_policy_if_absent(pol) for pol in policies]
 
-    # 4. Runbook Chunks (Docling parsed, multilingual, ACL-tagged)
-    chunks = build_seed_runbook_chunks()
+    # 4. Runbook Chunks are seed-derived reference data: write the missing ones and re-embed a seed chunk whose
+    # stored vector no longer fits the embedder; a stored chunk with other content is left alone.
+    chunks = await knowledge_store.missing_or_stale_chunks(build_seed_runbook_chunks())
     r_cnt = await knowledge_store.upsert_chunks(chunks)
+    if r_cnt:
+        logger.info("seed: wrote %d runbook chunks (missing, or seed chunks stored with another vector size)", r_cnt)
 
-    # 5. Genesis Audit Ledger Entries (idempotent only if empty)
+    # 5. Genesis Audit Ledger Entries: only into an empty ledger; check and append share one transaction, so
+    # concurrent starts on one empty store write one entry per tenant.
+    written = [(i.tenant_id, new) for i, new in zip(incidents, inc_new, strict=True)]
+    written += [(p.tenant_id, new) for p, new in zip(policies, pol_new, strict=True)]
     for tenant in (TENANT_ALPHA, TENANT_BETA):
-        sys_auth = AuthContext(
-            user_id="system-bootstrap",
-            tenant_id=tenant,
-            roles=frozenset({Role.SEC_ADMIN}),
-            session_epoch=1,
+        genesis = await state_store.append_audit_if_ledger_empty(
+            AuthContext(
+                user_id="system-bootstrap",
+                tenant_id=tenant,
+                roles=frozenset({Role.SEC_ADMIN}),
+                session_epoch=1,
+            ),
+            trace_id=f"seed-{tenant}",
+            event_type="SYSTEM_SEED_INITIALIZED",
+            target_id=tenant,
+            payload_diff={"profile": "seed_v1", "tenant_id": tenant},
         )
-        existing_entries = await state_store.list_audit_entries(sys_auth, limit=1)
-        if not existing_entries:
-            await state_store.append_audit(
-                sys_auth,
-                trace_id=f"seed-{tenant}",
-                event_type="SYSTEM_SEED_INITIALIZED",
-                target_id=tenant,
-                payload_diff={"profile": "seed_v1", "tenant_id": tenant},
-            )
+        flags = [new for t, new in written if t == tenant]
+        chunk_count = sum(1 for c in chunks if c.tenant_id == tenant)
+        _log_tenant_outcome(tenant, flags.count(True), flags.count(False), chunk_count, genesis is not None)
 
     return SeedSummary(
         metrics_ingested=m_cnt,
         netflow_ingested=f_cnt,
         logs_ingested=l_cnt,
-        incidents_seeded=len(incidents),
-        policies_seeded=len(policies),
+        incidents_seeded=inc_new.count(True),
+        policies_seeded=pol_new.count(True),
         runbook_chunks_seeded=r_cnt,
     )
+
+
+def _log_tenant_outcome(tenant: str, inserted: int, kept: int, chunks: int, wrote_genesis: bool) -> None:
+    """One line whenever the seed keeps or fills rows of a tenant; a plain first seed is logged by the caller."""
+    if wrote_genesis and kept:
+        logger.warning(
+            "seed %s: audit ledger was empty but %d incident/policy rows already existed; kept them unchanged, "
+            "inserted %d missing rows, wrote the genesis entry (a wiped ledger, rows written without audit, or a "
+            "seed that stopped before its genesis entry)",
+            tenant,
+            kept,
+            inserted,
+        )
+    elif not wrote_genesis and inserted:
+        logger.warning(
+            "seed %s: tenant already has audit history; added %d demo incident/policy rows and wrote %d runbook "
+            "chunk(s) without any audit record, kept %d existing rows unchanged, no genesis entry (set "
+            "SEED_ON_STARTUP=false for a tenant with real data)",
+            tenant,
+            inserted,
+            chunks,
+            kept,
+        )
+    elif not wrote_genesis:
+        logger.info(
+            "seed %s: already seeded; kept %d incident/policy rows unchanged and wrote nothing to them or the ledger",
+            tenant,
+            kept,
+        )

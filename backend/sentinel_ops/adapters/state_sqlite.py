@@ -621,6 +621,35 @@ class SQLiteStateAndKnowledgeStore:
                 cur.execute("ROLLBACK")
                 raise
 
+    async def insert_incident_if_absent(self, incident: Incident) -> bool:
+        async with self._write_lock:
+            cur = self._conn.execute(
+                """
+                INSERT INTO incidents (
+                    incident_id, tenant_id, title, summary, severity, status,
+                    primary_host_id, affected_hosts_json, alert_count,
+                    anomaly_z_score, category, created_at_iso, updated_at_iso
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (tenant_id, incident_id) DO NOTHING
+                """,
+                (
+                    incident.incident_id,
+                    incident.tenant_id,
+                    incident.title,
+                    incident.summary,
+                    incident.severity.value,
+                    incident.status.value,
+                    incident.primary_host_id,
+                    canonical_json_dumps(incident.affected_hosts),
+                    incident.alert_count,
+                    incident.anomaly_z_score,
+                    incident.category,
+                    incident.created_at_iso,
+                    incident.updated_at_iso,
+                ),
+            )
+            return cur.rowcount == 1
+
     async def list_incidents(self, auth: AuthContext) -> list[Incident]:
         async with self._write_lock:
             rows = self._conn.execute(
@@ -669,6 +698,26 @@ class SQLiteStateAndKnowledgeStore:
             except Exception:
                 cur.execute("ROLLBACK")
                 raise
+
+    async def insert_device_policy_if_absent(self, policy: DevicePolicy) -> bool:
+        async with self._write_lock:
+            cur = self._conn.execute(
+                """
+                INSERT INTO device_policies
+                (policy_id, tenant_id, target_resource, current_version, config_json, updated_at_iso)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (tenant_id, target_resource) DO NOTHING
+                """,
+                (
+                    policy.policy_id,
+                    policy.tenant_id,
+                    policy.target_resource,
+                    policy.current_version,
+                    canonical_json_dumps(policy.config_json),
+                    policy.updated_at_iso,
+                ),
+            )
+            return cur.rowcount == 1
 
     async def get_device_policy(
         self, auth: AuthContext, target_resource: str
@@ -1474,6 +1523,36 @@ class SQLiteStateAndKnowledgeStore:
                 cur.execute("ROLLBACK")
                 raise
 
+    async def append_audit_if_ledger_empty(
+        self,
+        auth: AuthContext,
+        *,
+        trace_id: str,
+        event_type: str,
+        target_id: str,
+        payload_diff: dict[str, Any] | None = None,
+    ) -> AuditEntry | None:
+        async with self._write_lock:
+            cur = self._conn.cursor()
+            cur.execute("BEGIN IMMEDIATE")  # the write lock is held from the check to the append, across processes
+            try:
+                if cur.execute("SELECT 1 FROM audit_ledger WHERE tenant_id = ? LIMIT 1", (auth.tenant_id,)).fetchone():
+                    cur.execute("ROLLBACK")
+                    return None
+                entry = self._append_audit_in_tx(
+                    cur,
+                    auth=auth,
+                    trace_id=trace_id,
+                    event_type=event_type,
+                    target_id=target_id,
+                    payload_diff=payload_diff,
+                )
+                cur.execute("COMMIT")
+                return entry
+            except Exception:
+                cur.execute("ROLLBACK")
+                raise
+
     async def list_audit_entries(self, auth: AuthContext, *, limit: int = 200) -> list[AuditEntry]:
         safe_limit = max(1, min(limit, 500))
         async with self._write_lock:
@@ -1865,6 +1944,27 @@ class SQLiteStateAndKnowledgeStore:
     # ------------------------------------------------------------------
     # KnowledgeStore: ACL-Prefiltered Hybrid BM25 + Vector RRF (k=60)
     # ------------------------------------------------------------------
+
+    async def missing_or_stale_chunks(self, chunks: Sequence[RunbookChunk]) -> list[RunbookChunk]:
+        if not chunks:
+            return []
+        ids = sorted({c.chunk_id for c in chunks})
+        async with self._write_lock:
+            rows = self._conn.execute(
+                f"""
+                SELECT tenant_id, chunk_id, content, json_array_length(embedding_json) AS dims
+                FROM runbook_chunks WHERE chunk_id IN ({", ".join("?" for _ in ids)})
+                """,
+                ids,
+            ).fetchall()
+        stored = {(r["tenant_id"], r["chunk_id"]): (r["content"], r["dims"]) for r in rows}
+        dims = self._embedder.dimensions
+
+        def wanted(c: RunbookChunk) -> bool:
+            row = stored.get((c.tenant_id, c.chunk_id))
+            return row is None or (row[0] == c.content and row[1] != dims)
+
+        return [c for c in chunks if wanted(c)]
 
     async def upsert_chunks(self, chunks: Sequence[RunbookChunk]) -> int:
         if not chunks:

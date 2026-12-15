@@ -9,6 +9,11 @@ Flows default to the AIT netflow set for the same russellmitchell testbed
 (about 21 MB). Pass --flow-csv to use a locally downloaded UQ CSV instead;
 the UQ portal currently requires a browser session.
 
+`--replace` is a development/lab tool, not a product operation: it deletes the embedded SQLite and DuckDB files,
+or TRUNCATEs every PostgreSQL OLTP table including `audit_ledger` (and the ClickHouse telemetry tables),
+and leaves no audit record. Never run it against a kept production database. The product has no reset:
+resetting means starting it on a new, empty database.
+
 Example:
   python scripts/import_public_dataset.py --replace
   $env:SEED_ON_STARTUP="false"
@@ -1150,7 +1155,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-benign-flows", type=int, default=1200)
     parser.add_argument("--max-attack-flows", type=int, default=600)
     parser.add_argument("--max-flow-rows", type=int, default=2_000_000)
-    parser.add_argument("--replace", action="store_true")
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help="Dev/lab only: wipe the store first (embedded files deleted; microservice tables incl. audit_ledger truncated), no audit record. Never against a kept production database.",
+    )
     return parser
 
 
