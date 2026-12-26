@@ -13,10 +13,10 @@ import asyncpg
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.tests.restart_settings import RestartSettings
 from sentinel_ops.adapters.seed_data import TENANT_ALPHA, TENANT_BETA
 from sentinel_ops.adapters.telemetry_duckdb import DuckDBTelemetryStore
 from sentinel_ops.api.app import create_app
-from sentinel_ops.domain.config import Settings
 
 HOST = "bastion-gw-01"
 KEY = "restart-0001"
@@ -35,11 +35,7 @@ class LocalTelemetry(DuckDBTelemetryStore):
 
 
 def run_app(dsn: str, proposal: str | None) -> dict[str, Any]:
-    settings = Settings(
-        _env_file=None, app_env="test", storage_profile="microservice", postgres_dsn=dsn,
-        llm_mode="replay", allow_cloud_egress=False, embedding_provider="local_hash_multilingual",
-        reranker_provider="none", correlator_enabled=False, actuation_webhook_url="",
-    )
+    settings = RestartSettings(storage_profile="microservice", postgres_dsn=dsn)
     with patch("sentinel_ops.api.container.ClickHouseTelemetryStore", return_value=LocalTelemetry(":memory:")):
         app = create_app(settings)
     with TestClient(app) as client:
@@ -72,7 +68,7 @@ def fresh_process(dsn: str, proposal: str | None = None) -> tuple[dict[str, Any]
     proc = subprocess.run(
         [sys.executable, __file__], cwd=root, timeout=60, capture_output=True, encoding="utf-8",
         input=json.dumps([dsn, proposal]),
-        env={**os.environ, "PYTHONPATH": str(root / "backend"), "PYTHONUTF8": "1"},
+        env={**os.environ, "PYTHONPATH": os.pathsep.join((str(root / "backend"), str(root))), "PYTHONUTF8": "1"},
     )
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout), proc.stderr
@@ -115,6 +111,7 @@ def stored_policy(rows: dict[str, Any]) -> tuple[int, list[str]]:
 async def test_postgres_restart(postgres, missing_ledger: bool) -> None:
     first, _ = fresh_process(postgres.dsn)
     assert first["valid"] and first["decision"]["replayed"] is False
+    assert policy(first["decision"]["policy"]) == EXPECTED
     assert policy(first["current"]) == EXPECTED
     server, approved = await snapshot(postgres.dsn)
     assert stored_policy(approved) == EXPECTED
@@ -156,7 +153,7 @@ async def test_postgres_restart(postgres, missing_ledger: bool) -> None:
     # The cached reply can still say v2 while the actual policy has fallen back to v1.
     assert second["decision"] == {**first["decision"], "replayed": True}
     assert policy(second["startup"]) == stored_policy(after)
-    assert stored_policy(after) == EXPECTED
+    assert stored_policy(after) == EXPECTED, "post-restart policy"
     assert second["current"] == first["current"]
     assert second["valid"]
     warning = f"seed {TENANT_ALPHA}: audit ledger was empty"

@@ -27,16 +27,20 @@ CASES = {
 def check(revision: str, work: Path) -> None:
     print(f"\nTesting {revision}", flush=True)
     archive = subprocess.check_output([
-        "git", "archive", "--format=zip", revision, "backend/sentinel_ops", "pyproject.toml",
+        "git", "archive", "--format=zip", revision, "backend/sentinel_ops", "backend/__init__.py", "pyproject.toml",
     ], cwd=ROOT)
     with zipfile.ZipFile(io.BytesIO(archive)) as source:
         source.extractall(work)
-    for file in (SQLITE, PG, "backend/integration/conftest.py"):
+    for file in (SQLITE, PG, "backend/integration/conftest.py", "backend/tests/restart_settings.py"):
         (work / file).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(ROOT / file, work / file)
+    system = {"PATH", "HOME", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "COMSPEC", "PATHEXT",
+              "USERPROFILE", "APPDATA", "LOCALAPPDATA", "LD_LIBRARY_PATH", "LANG"}
+    env = {k: v for k, v in os.environ.items() if k.upper() in system}
+    # Bound the app processes and pg_ctl individually so pytest can always tear down its clusters.
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-v", "--tb=short", "--junitxml=results.xml", *sorted(CASES)],
-        cwd=work, env={**os.environ, "PYTHONPATH": str(work / "backend")}, timeout=240,
+        cwd=work, env={**env, "PYTHONPATH": str(work / "backend"), "PYTHONUTF8": "1"},
     )
     # A failing setup, an import error or a skipped test cannot count as reproducing the bug.
     cases = ET.parse(work / "results.xml").findall(".//testcase")
@@ -47,7 +51,8 @@ def check(revision: str, work: Path) -> None:
         if case.find("error") is not None or case.find("skipped") is not None:
             raise SystemExit(f"Incomplete run: {case.get('name')}")
         if revision == BEFORE:
-            if failure is None or "assert (1, []) == (2, ['185.220.101.42'])" not in failure.get("message", ""):
+            message = failure.get("message", "") if failure is not None else ""
+            if "post-restart policy" not in message or "assert (1, []) == (2, ['185.220.101.42'])" not in message:
                 raise SystemExit(f"Expected a policy reset in {case.get('name')}")
         elif failure is not None:
             raise SystemExit(f"Regression in {case.get('name')}")

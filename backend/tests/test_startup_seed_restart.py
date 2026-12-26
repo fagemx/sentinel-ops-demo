@@ -20,6 +20,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.tests.restart_settings import RestartSettings
 from sentinel_ops.adapters.seed_data import (
     TENANT_ALPHA,
     TENANT_BETA,
@@ -94,7 +95,20 @@ def _approve_block_through_web(settings: Settings) -> None:
 
 
 def _settings(db: Path) -> Settings:
-    return Settings(app_env="test", storage_profile="embedded", llm_mode="replay", sqlite_path=str(db))
+    return RestartSettings(storage_profile="embedded", sqlite_path=str(db))
+
+
+def test_restart_does_not_inherit_live_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("DUCKDB_PATH=other.duckdb\nCORRELATOR_ENABLED=true\n", encoding="utf-8")
+    monkeypatch.setenv("ACTUATION_WEBHOOK_URL", "https://example.invalid")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "http_bge_m3")
+    monkeypatch.setenv("PROPOSAL_ADMISSION_RULES", "intent")
+    settings = _settings(tmp_path / "state.sqlite")
+    assert settings.duckdb_path == ":memory:" and not settings.correlator_enabled
+    assert not settings.actuation_webhook_url and not settings.allow_cloud_egress
+    assert settings.embedding_provider == "local_hash_multilingual"
+    assert settings.proposal_admission_rules == ""
 
 
 def test_restart_with_default_seed_keeps_approved_policy_and_writes_nothing(tmp_path: Path) -> None:
@@ -107,7 +121,7 @@ def test_restart_with_default_seed_keeps_approved_policy_and_writes_nothing(tmp_
         pass
 
     after = _dump(db)
-    assert _bastion(db) == (2, ["185.220.101.42"])
+    assert _bastion(db) == (2, ["185.220.101.42"]), "post-restart policy"
     assert {t: rows for t, rows in after.items() if rows != before[t]} == {}
 
 
@@ -120,12 +134,13 @@ def test_restart_after_the_ledger_was_wiped_keeps_the_applied_policy_and_warns(
     c.execute("DELETE FROM audit_ledger")
     c.commit()
     c.close()
+    assert _bastion(db) == (2, ["185.220.101.42"])
 
     caplog.set_level(logging.INFO, logger=SEED_LOG)
     with TestClient(create_app(_settings(db))):
         pass
 
-    assert _bastion(db) == (2, ["185.220.101.42"])
+    assert _bastion(db) == (2, ["185.220.101.42"]), "post-restart policy"
     assert _genesis(db) == {TENANT_ALPHA: 1, TENANT_BETA: 1}
     assert _lines(caplog, logging.WARNING, TENANT_ALPHA, "audit ledger was empty", "kept")
 
@@ -261,9 +276,9 @@ async def test_interleaved_seed_cannot_write_back_over_an_approval(tmp_path: Pat
 
 _RACER = r"""
 import asyncio, sys
+from backend.tests.restart_settings import RestartSettings
 from sentinel_ops.api.app import create_app
-from sentinel_ops.domain.config import Settings
-app = create_app(Settings(app_env="test", storage_profile="embedded", llm_mode="replay", sqlite_path=sys.argv[1]))
+app = create_app(RestartSettings(storage_profile="embedded", sqlite_path=sys.argv[1]))
 print("ready", flush=True)
 sys.stdin.readline()
 async def start_and_stop():

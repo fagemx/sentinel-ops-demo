@@ -24,7 +24,7 @@ jobs:
         run: |
           python -m pip install -e ".[dev,postgres]"
           python scripts/check_arch.py
-          ruff check backend/integration scripts/check_restart_history.py
+          ruff check backend/integration backend/tests/restart_settings.py backend/tests/test_startup_seed_restart.py scripts/check_restart_history.py
       - name: Prepare PostgreSQL 16 binaries with pgvector
         run: |
           if ! test -f /usr/share/postgresql/16/extension/vector.control; then
