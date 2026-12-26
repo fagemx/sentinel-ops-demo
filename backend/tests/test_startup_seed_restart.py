@@ -107,6 +107,7 @@ def test_restart_with_default_seed_keeps_approved_policy_and_writes_nothing(tmp_
         pass
 
     after = _dump(db)
+    assert _bastion(db) == (2, ["185.220.101.42"])
     assert {t: rows for t, rows in after.items() if rows != before[t]} == {}
 
 
