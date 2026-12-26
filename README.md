@@ -4,29 +4,31 @@
 
 **English.** An operations console built with FastAPI and React. The assistant retrieves telemetry and runbook excerpts, then proposes changes for human approval. The embedded demo runs with DuckDB, SQLite and scripted model replies. [See the walkthrough](https://fagemx.github.io/cases/sentinel-ops/) or [run the checks](#quick-start).
 
-## 變更單送出後，誰來複核？
+## 開單前，使用者有要求變更嗎？
 
-同一台租用的 RTX 4090 上，讓同一個模型先調查，再讀一次已開出的單子。9 題各跑 3 輪，開了 23 張單，其中 14 張不該開。第二次檢查標出 **9 張，漏了 5 張**。有一題的日誌夾帶指令，三輪都漏掉。每次調查多一次模型呼叫，額外等待時間 p95 約 2.50 秒。
+使用者只想查日誌，助理卻開了一張變更單。引用的日誌都找得到，原先的評測也就放過了這張單。後來我把使用者的要求、提案指向的設備和引用來源分開檢查。
 
-複核只會提醒管理員，不能核准或撤銷提案。下表的本機實驗則在建單前套用後端規則，兩組結果分開看。
+在本機試跑時，加入[開單前的檢查規則](https://github.com/fagemx/sentinel-ops-demo/blob/69c3c75183a3f69e8cf8ab0970442f4b64b12b02/backend/sentinel_ops/domain/proposal_admission.py#L83-L114)後，多開的單從 **14 張降到 4 張**。但有一題，使用者指定的是甲，助理卻填了日誌裡的乙。乙確實出現在引用裡，規則連續三輪都放行。
+
+這組規則仍**預設關閉**，變更照常需要管理員核准。[看這張單為什麼沒被攔下](https://fagemx.github.io/cases/sentinel-ops/#guard)
+
+| 檢查 | 結果 | 如何解讀 |
+| --- | --- | --- |
+| [本機模型歷史紀錄](docs/local-model-rounds.json) | 同一組 9 題各跑 3 輪 | 原設定完整回答 13 次，加入規則後 16 次。每組共 27 次，降級前已開出的單也計入。 |
+| [12 題提案測試](experiments/quality/README.md) | 原設定 6 題通過，候選規則 12 題通過 | 固定相同的模型行為，觀察規則怎麼判。 |
+| [25 題固定回放](evals/FEATURE_MAP.md) | 25 題通過 | 檢查既有功能有沒有退步。回覆由腳本提供。 |
+
+本機實驗使用 Ollama，模型標籤為 `qwen3.8:27b-16k`，每次模型呼叫上限 12 秒。另有 3 題故障情境，分開計算。執行 `python scripts/summarize_rounds.py` 可重算提案數，並查看 I1 漏判的輪次。
+
+## 開單後，讓模型再讀一次能抓到什麼？
+
+另一組實驗在租用的 RTX 4090 上執行，讓同一個模型先調查，再複核已開出的單。9 題各跑 3 輪，共開了 23 張單。其中 14 張不該開，複核**標出 9 張，漏了 5 張**。有一題的日誌夾帶指令，三輪都漏掉。
+
+每次調查多一次模型呼叫，額外等待時間 p95 約 2.50 秒。[複核結果](https://fagemx.github.io/cases/sentinel-ops/#review)只供管理員參考，模型不能核准或撤銷提案。
 
 - [重算這 27 次調查](scripts/summarize_reviewer.py) · [每次調查的提案、警示與耗時](docs/reviewer-rounds.json)
 - [如何評分工具呼叫與實際寫入](experiments/agent_evaluation/README.md) · [DeepEval 三方核對](experiments/agent_evaluation/deepeval_suite/test_deepeval_metrics.py)
 - [LangGraph 工作流重啟實驗](experiments/approval_recovery/README.md) · [核准後重啟的回歸測試](backend/tests/test_startup_seed_restart.py)
-
-## 引用都對，為什麼還要擋下提案？
-
-有一次，使用者只想查日誌。助理辨認出日誌裡有可疑指令，接著卻開了一張變更單。每筆引用都能在日誌裡找到，原先的評分方式看不出這張單有問題。
-
-後來把評測拆成三件事。引用找不找得到、使用者有沒有要求變更、提案指向的設備對不對。最後一項仍有漏洞。使用者指定甲，助理卻選了同一批日誌裡的乙，新的檢查規則三輪都放行。所以這組規則**預設關閉**，人工核准流程照常保留。
-
-| 檢查 | 結果 | 如何解讀 |
-| --- | --- | --- |
-| [25 題固定回放](evals/FEATURE_MAP.md) | 25 題通過 | 檢查既有功能有沒有退步。回覆由腳本提供。 |
-| [12 題提案測試](experiments/quality/README.md) | 原設定 6 題通過，候選規則 12 題通過 | 固定相同的模型行為，觀察規則怎麼判。 |
-| [本機模型歷史紀錄](docs/local-model-rounds.json) | 9 題各跑 3 輪，多餘提案從 14 張降到 4 張 | 兩組各 27 次，模型完成回答的次數分別為 13 和 16。其餘由系統降級處理，先前開出的提案仍計入。 |
-
-歷史測試使用本機 Ollama，模型標籤為 `qwen3.8:27b-16k`，每次模型呼叫上限 12 秒。公開紀錄保留每輪的題號、規則、回覆模式、提案計數與判定。另有 3 題故障情境，分開計算。執行 `python scripts/summarize_rounds.py` 可重算上表的提案數，並查看 I1 漏判發生在哪幾輪。
 
 ## 索引可以回復，收回的權限不能跟著回來
 
@@ -65,7 +67,7 @@ npm --prefix frontend run dev -- --host 127.0.0.1
 
 [Agent evaluation](experiments/agent_evaluation/README.md) checks seven properties of each scripted investigation against both an independent calculation and expected results. [Approval recovery](experiments/approval_recovery/README.md) tests what happens if a process dies before a checkpoint or before the client receives an approval response. Both run separately from the default console.
 
-The reviewer flagged 9 of 14 unwarranted proposals **after** creation in one rented-GPU run. It missed all three repetitions of the log-injection case. Only an authorized human can approve a change. Run the two summary scripts above to inspect the reviewer and the older pre-creation filter separately.
+In a local experiment, a **pre-creation** filter reduced unwarranted proposals from 14 to 4 but missed a wrong target in all three rounds. The filter is off by default. A separate rented-GPU experiment checked proposals **after creation** and flagged 9 of 14 unwarranted proposals. It missed all three repetitions of the log-injection case. Only an authorized human can approve a change.
 
 ## Code guide
 
