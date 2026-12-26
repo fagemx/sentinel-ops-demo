@@ -28,7 +28,17 @@
 
 - [重算這 27 次調查](scripts/summarize_reviewer.py) · [每次調查的提案、警示與耗時](docs/reviewer-rounds.json)
 - [如何評分工具呼叫與實際寫入](experiments/agent_evaluation/README.md) · [DeepEval 三方核對](experiments/agent_evaluation/deepeval_suite/test_deepeval_metrics.py)
-- [LangGraph 工作流重啟實驗](experiments/approval_recovery/README.md) · [核准後重啟的回歸測試](backend/tests/test_startup_seed_restart.py)
+- [LangGraph 工作流中斷後，如何接續未完成的核准](experiments/approval_recovery/README.md)
+
+## 核准紀錄還在，封鎖清單怎麼空了？
+
+管理員核准封鎖一個 IP 後，設定升到第 2 版。舊版服務重啟後，再送一次同樣的核准請求，回覆還是第 2 版。這時打開設備設定，卻只看到第 1 版的空清單。
+
+重送讀到的是上次核准的結果。為了找出設定在哪一步消失，測試先重啟 PostgreSQL，直接查表，封鎖的 IP 還在。等應用程式啟動，[載入範例資料的程式](https://github.com/fagemx/sentinel-ops-demo/blob/21989d125726c45a1708a42736b1696a80b519ae/backend/sentinel_ops/adapters/seed_data.py#L746-L747)又把預設值寫了回去。
+
+現在啟動時只補缺少的設定。即使某個租戶的稽核紀錄遺失，已有的設定也會保留，系統會發出警告。遺失的歷史仍需另外復原。
+
+[看修正前後怎麼驗證](docs/restart.md) · [PostgreSQL 實測](backend/integration/test_postgres_restart.py) · [GitHub Actions](https://github.com/fagemx/sentinel-ops-demo/actions/workflows/restart.yml)
 
 ## 索引可以回復，收回的權限不能跟著回來
 
